@@ -1,0 +1,1084 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Pearly Platform Overview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+<style>html,body{margin:0;padding:0;background:#eef1f8;min-height:100%}@media(max-width:460px){html,body{background:#fff}}</style>
+</head>
+<body>
+<!-- ============================================================
+     PEARLY — INTERACTIVE PLATFORM OVERVIEW (Booth / Mobile Sales Tool)
+     Single self-contained file. Embeddable in Webflow.
+     No external deps. No localStorage. Scoped under #pearly-app.
+     Screens: 1 Persona/ICP · 2 Pain · 3-5 Solution · 6 Checkout demo
+              · 7 ROI calculator · 8 Case studies
+     ============================================================ -->
+<div id="pearly-app">
+<style>
+  #pearly-app, #pearly-app * { box-sizing: border-box; margin: 0; padding: 0; }
+  #pearly-app {
+    --blue:#2B59E8; --blue-deep:#1B3FB5; --blue-ink:#0E2270;
+    --green:#34B789; --ink:#0C1633; --slate:#5A6480; --mist:#8B93AD;
+    --line:#E4E8F2; --cloud:#F5F7FC; --white:#FFFFFF;
+    --r-lg:22px; --r-md:16px; --r-sm:11px;
+    --shadow-card:0 1px 2px rgba(12,22,51,.04),0 8px 24px rgba(12,22,51,.06);
+    --shadow-pop:0 12px 40px rgba(27,63,181,.18);
+    --font-display:"Poppins",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+    --font-body:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    font-family:var(--font-body); color:var(--ink);
+    -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+    display:flex; justify-content:center; width:100%;
+  }
+  #pearly-app .device {
+    width:100%; max-width:430px; min-height:760px; height:min(92vh,920px);
+    background:var(--white); border-radius:30px; overflow:hidden; position:relative;
+    box-shadow:var(--shadow-pop); display:flex; flex-direction:column;
+  }
+  @media (max-width:460px){ #pearly-app .device{border-radius:0;height:100vh;max-width:100%;box-shadow:none;} }
+
+  #pearly-app .topbar{ flex:0 0 auto; display:flex; align-items:center; gap:12px;
+    padding:14px 18px 11px; background:var(--white); border-bottom:1px solid var(--line);
+    position:relative; z-index:5; }
+  #pearly-app .brand-mark{ height:26px; width:auto; display:block; }
+  #pearly-app .topbar .ctx{ font-size:11px; color:var(--mist); font-weight:600;
+    letter-spacing:.04em; text-transform:uppercase; margin-left:auto; text-align:right;
+    line-height:1.3; max-width:170px; }
+  #pearly-app .topbar .ctx b{ color:var(--blue); display:block; font-size:11px; }
+  #pearly-app .restart{ flex:0 0 auto; border:1px solid var(--line); background:var(--white);
+    width:32px; height:32px; border-radius:9px; cursor:pointer; display:grid; place-items:center;
+    color:var(--slate); transition:.15s ease; }
+  #pearly-app .restart:hover{ background:var(--cloud); color:var(--blue); }
+  #pearly-app .restart svg{ width:15px; height:15px; }
+
+  #pearly-app .progress{ flex:0 0 auto; height:3px; background:var(--line); position:relative; }
+  #pearly-app .progress > i{ position:absolute; inset:0 auto 0 0; background:var(--blue);
+    width:0%; transition:width .4s cubic-bezier(.4,0,.2,1); }
+
+  #pearly-app .stage{ flex:1 1 auto; overflow-y:auto; -webkit-overflow-scrolling:touch; position:relative; }
+  #pearly-app .screen{ display:none; padding:24px 20px 120px; animation:pa-fade .35s ease both; }
+  #pearly-app .screen.active{ display:block; }
+  @keyframes pa-fade{ from{opacity:0;transform:translateY(8px);} to{opacity:1;transform:none;} }
+  @media (prefers-reduced-motion:reduce){ #pearly-app .screen{animation:none;} #pearly-app *{transition:none!important;} }
+
+  #pearly-app .eyebrow{ font-size:11px; font-weight:700; letter-spacing:.12em; text-transform:uppercase;
+    color:var(--blue); margin-bottom:10px; display:flex; align-items:center; gap:8px; }
+  #pearly-app .eyebrow::before{ content:""; width:18px; height:2px; background:var(--blue); border-radius:2px; }
+  #pearly-app h1.title{ font-family:var(--font-display); font-weight:700; font-size:27px; line-height:1.12;
+    letter-spacing:-.02em; color:var(--ink); margin-bottom:12px; }
+  #pearly-app .lede{ font-size:15px; line-height:1.5; color:var(--slate); margin-bottom:22px; }
+
+  #pearly-app .seg-label{ font-size:12px; font-weight:700; color:var(--mist); letter-spacing:.06em;
+    text-transform:uppercase; margin:22px 0 10px; }
+  #pearly-app .choices{ display:grid; gap:10px; }
+  #pearly-app .choice{ text-align:left; border:1.5px solid var(--line); background:var(--white);
+    border-radius:var(--r-md); padding:15px 16px; cursor:pointer; display:flex; align-items:center;
+    gap:13px; transition:.16s ease; width:100%; }
+  #pearly-app .choice:hover{ border-color:#C7D2F5; background:#FBFCFF; }
+  #pearly-app .choice.sel{ border-color:var(--blue); background:#F3F6FF; box-shadow:0 0 0 3px rgba(43,89,232,.10); }
+  #pearly-app .choice .ic{ flex:0 0 auto; width:40px; height:40px; border-radius:11px; background:var(--cloud);
+    display:grid; place-items:center; color:var(--blue); }
+  #pearly-app .choice.sel .ic{ background:var(--blue); color:#fff; }
+  #pearly-app .choice .ic svg{ width:20px; height:20px; }
+  #pearly-app .choice .tx b{ display:block; font-size:15px; font-weight:650; color:var(--ink); }
+  #pearly-app .choice .tx span{ display:block; font-size:12.5px; color:var(--mist); margin-top:2px; }
+  #pearly-app .choice .chk{ margin-left:auto; flex:0 0 auto; width:20px; height:20px; border-radius:50%;
+    border:2px solid var(--line); display:grid; place-items:center; }
+  #pearly-app .choice.sel .chk{ border-color:var(--blue); background:var(--blue); }
+  #pearly-app .choice.sel .chk svg{ width:11px; height:11px; color:#fff; }
+  #pearly-app .choice:not(.sel) .chk svg{ display:none; }
+  #pearly-app .persona-wrap{ max-height:0; overflow:hidden; opacity:0; transition:max-height .4s ease,opacity .3s ease; }
+  #pearly-app .persona-wrap.open{ max-height:640px; opacity:1; }
+
+  #pearly-app .pain{ display:grid; gap:11px; }
+  #pearly-app .pain-card{ border:1px solid var(--line); border-left:3px solid #E0574E; border-radius:var(--r-sm);
+    background:var(--white); padding:14px 15px; box-shadow:var(--shadow-card); display:flex; gap:12px; align-items:flex-start; }
+  #pearly-app .pain-card .px{ flex:0 0 auto; width:30px; height:30px; border-radius:8px; background:#FDEEEC;
+    color:#E0574E; display:grid; place-items:center; }
+  #pearly-app .pain-card .px svg{ width:16px; height:16px; }
+  #pearly-app .pain-card p{ font-size:14px; line-height:1.45; color:#39425C; }
+  #pearly-app .pain-card p b{ color:var(--ink); font-weight:650; }
+
+  #pearly-app .flow{ position:relative; margin-top:6px; }
+  #pearly-app .flow::before{ content:""; position:absolute; left:19px; top:14px; bottom:14px; width:2px;
+    background:linear-gradient(var(--blue),var(--green)); opacity:.25; }
+  #pearly-app .step{ display:flex; gap:14px; padding:9px 0; position:relative; }
+  #pearly-app .step .num{ flex:0 0 auto; width:40px; height:40px; border-radius:12px; background:var(--white);
+    border:1.5px solid var(--blue); color:var(--blue); display:grid; place-items:center;
+    font-family:var(--font-display); font-weight:700; font-size:15px; z-index:1; }
+  #pearly-app .step:last-child .num{ border-color:var(--green); color:var(--green); }
+  #pearly-app .step .body b{ display:block; font-size:14.5px; font-weight:650; color:var(--ink); margin-bottom:2px; }
+  #pearly-app .step .body span{ font-size:13px; color:var(--slate); line-height:1.45; }
+
+  #pearly-app .feat-grid{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  #pearly-app .feat{ border:1px solid var(--line); border-radius:var(--r-md); background:var(--white);
+    padding:14px; box-shadow:var(--shadow-card); }
+  #pearly-app .feat .fi{ width:34px; height:34px; border-radius:10px; background:#EEF2FE; color:var(--blue);
+    display:grid; place-items:center; margin-bottom:10px; }
+  #pearly-app .feat.hl .fi{ background:var(--blue); color:#fff; }
+  #pearly-app .feat .fi svg{ width:18px; height:18px; }
+  #pearly-app .feat b{ display:block; font-size:13.5px; font-weight:650; color:var(--ink); line-height:1.25; margin-bottom:4px; }
+  #pearly-app .feat span{ font-size:12px; color:var(--mist); line-height:1.4; }
+
+  #pearly-app .diff{ display:grid; gap:11px; margin-bottom:22px; }
+  #pearly-app .diff-card{ border-radius:var(--r-md); padding:16px; color:#fff;
+    background:linear-gradient(135deg,var(--blue),var(--blue-deep)); box-shadow:var(--shadow-card);
+    position:relative; overflow:hidden; }
+  #pearly-app .diff-card::after{ content:""; position:absolute; right:-20px; top:-20px; width:90px; height:90px;
+    border-radius:50%; background:rgba(255,255,255,.07); }
+  #pearly-app .diff-card .dn{ font-size:11px; font-weight:700; letter-spacing:.1em; opacity:.7; text-transform:uppercase; }
+  #pearly-app .diff-card b{ display:block; font-family:var(--font-display); font-size:16px; font-weight:650; margin:4px 0 6px; }
+  #pearly-app .diff-card span{ font-size:13px; line-height:1.5; opacity:.92; }
+
+  #pearly-app .proof{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  #pearly-app .stat{ border:1px solid var(--line); border-radius:var(--r-md); padding:15px 14px;
+    background:var(--white); box-shadow:var(--shadow-card); text-align:left; }
+  #pearly-app .stat .big{ font-family:var(--font-display); font-weight:700; font-size:27px; line-height:1;
+    color:var(--blue); letter-spacing:-.02em; }
+  #pearly-app .stat .lab{ font-size:12px; color:var(--slate); margin-top:6px; line-height:1.35; }
+
+  /* ---- Native checkout demo (Screen 6) ---- */
+  #pearly-app .ck-phone{ width:300px; max-width:100%; height:620px; background:#111; border-radius:42px;
+    padding:10px; margin:6px auto 0; box-shadow:var(--shadow-pop); position:relative; }
+  @media (max-width:340px){ #pearly-app .ck-phone{ width:280px; height:600px; } }
+  #pearly-app .ck-notch{ position:absolute; top:18px; left:50%; transform:translateX(-50%); width:110px;
+    height:24px; background:#000; border-radius:30px; z-index:5; pointer-events:none; }
+  #pearly-app .ck-wrap{ width:100%; height:100%; background:#fff; border-radius:33px; overflow:hidden; position:relative; }
+  #pearly-app .ck-screen{ width:100%; height:100%; position:absolute; top:0; left:0; opacity:0;
+    transition:opacity .3s; display:none; flex-direction:column; pointer-events:none; overflow-y:auto; visibility:hidden;
+    -webkit-overflow-scrolling:touch; }
+  #pearly-app .ck-screen.active{ opacity:1; pointer-events:auto; visibility:visible; display:flex; }
+  #pearly-app .ck-screen.behind{ opacity:1; visibility:visible; }
+  #pearly-app .ck-slide{ top:100%; opacity:1; transition:top .4s ease-out; }
+  #pearly-app .ck-slide.active{ top:0; }
+  #pearly-app .ck-screen::-webkit-scrollbar{ width:0; }
+
+  #pearly-app .ck-lock{ background:linear-gradient(180deg,#335eea 0%,#0041c0 100%); color:#fff;
+    padding:34px 18px 18px; min-height:100%; box-sizing:border-box; }
+  #pearly-app .ck-status{ display:flex; justify-content:space-between; font-size:13px; margin-bottom:12px; align-items:center; }
+  #pearly-app .ck-time{ font-size:60px; font-weight:200; margin:30px 0 4px; }
+  #pearly-app .ck-date{ font-size:15px; opacity:.9; margin-bottom:24px; }
+  #pearly-app .ck-notif{ background:rgba(255,255,255,.96); border-radius:16px; padding:13px; color:#333;
+    margin-top:12px; cursor:pointer; transition:.2s; box-shadow:0 4px 12px rgba(0,0,0,.15); }
+  #pearly-app .ck-notif:active{ transform:scale(.99); }
+  #pearly-app .ck-notif-head{ display:flex; align-items:center; gap:8px; margin-bottom:7px; font-size:11px; font-weight:600; }
+  #pearly-app .ck-notif-icon{ width:18px; height:18px; background:#34c759; border-radius:4px; display:flex;
+    align-items:center; justify-content:center; color:#fff; }
+  #pearly-app .ck-notif-body{ font-size:12.5px; line-height:1.4; }
+  #pearly-app .ck-notif-link{ color:#06c; margin-top:5px; display:block; font-size:12.5px; }
+
+  #pearly-app .ck-header{ padding:34px 20px 16px; background:#f8f9fa; text-align:center; }
+  #pearly-app .ck-logo{ display:flex; align-items:center; justify-content:center; margin-bottom:14px; }
+  #pearly-app .ck-logo img{ height:34px; }
+  #pearly-app .ck-btn{ width:100%; padding:13px; background:#335eea; color:#fff; border:none; border-radius:8px;
+    font-size:15px; font-weight:600; cursor:pointer; transition:.2s; font-family:inherit; }
+  #pearly-app .ck-btn:active{ background:#2347c5; }
+  #pearly-app .ck-dob{ display:flex; gap:10px; margin-bottom:20px; }
+  #pearly-app .ck-dob-field{ flex:1; text-align:center; }
+  #pearly-app .ck-dob-label{ font-size:11px; color:#999; margin-bottom:6px; display:block; }
+  #pearly-app .ck-dob-input{ width:100%; padding:11px 6px; border:1px solid #e0e0e0; border-radius:8px;
+    font-size:15px; text-align:center; font-family:inherit; font-weight:500; }
+  #pearly-app .ck-dob-input:focus{ outline:none; border-color:#335eea; }
+  #pearly-app .ck-content{ padding:22px 20px; background:#fff; }
+  #pearly-app .ck-greeting{ font-size:25px; font-weight:700; color:#333; margin-bottom:6px; text-align:center;
+    font-family:var(--font-display); }
+  #pearly-app .ck-amount{ text-align:center; margin-bottom:20px; }
+  #pearly-app .ck-amount-sym{ font-size:18px; color:#999; vertical-align:super; }
+  #pearly-app .ck-amount-val{ font-size:48px; font-weight:700; color:#000; font-family:var(--font-display); }
+  #pearly-app .ck-pay-btn{ width:100%; padding:15px; background:#335eea; color:#fff; border:none; border-radius:8px;
+    font-size:15px; font-weight:600; cursor:pointer; margin-bottom:12px; display:flex; justify-content:space-between;
+    align-items:center; transition:.2s; font-family:inherit; }
+  #pearly-app .ck-pay-btn:active{ background:#2347c5; }
+  #pearly-app .ck-pay-btn.alt{ background:#fff; color:#335eea; border:1px solid #335eea; margin-bottom:22px; }
+  #pearly-app .ck-history{ border-top:1px solid #f0f0f0; padding-top:18px; }
+  #pearly-app .ck-history-title{ font-size:13px; color:#999; margin-bottom:14px; }
+  #pearly-app .ck-hist-item{ display:flex; align-items:center; gap:11px; padding:11px; background:#f8f9fa;
+    border-radius:8px; margin-bottom:10px; cursor:pointer; transition:.2s; }
+  #pearly-app .ck-hist-item:active{ background:#f0f2f5; }
+  #pearly-app .ck-hist-icon{ width:36px; height:36px; background:#fff; border-radius:8px; display:flex;
+    align-items:center; justify-content:center; }
+  #pearly-app .ck-hist-detail{ flex:1; }
+  #pearly-app .ck-hist-date{ font-size:11px; color:#999; margin-bottom:2px; }
+  #pearly-app .ck-hist-amt{ font-size:14px; font-weight:600; color:#333; }
+  #pearly-app .ck-badge{ padding:3px 7px; border-radius:4px; font-size:9px; font-weight:600; text-transform:uppercase; }
+  #pearly-app .ck-badge-visit{ background:#e3f2fd; color:#1976d2; }
+  #pearly-app .ck-badge-pay{ background:#e8f5e9; color:#2e7d32; }
+  #pearly-app .ck-badge-adj{ background:#fff3e0; color:#f57c00; }
+  #pearly-app .ck-visit-head{ padding:34px 18px 14px; background:#7b8fa3; color:#fff; }
+  #pearly-app .ck-close{ position:absolute; top:38px; right:20px; width:30px; height:30px; border-radius:50%;
+    background:rgba(255,255,255,.3); border:none; color:#fff; font-size:18px; cursor:pointer; display:flex;
+    align-items:center; justify-content:center; z-index:2; }
+  #pearly-app .ck-card{ background:#fff; border-radius:8px; margin:0 18px 14px; overflow:hidden; box-shadow:0 1px 6px rgba(0,0,0,.08); }
+  #pearly-app .ck-card-head{ background:#335eea; color:#fff; padding:11px 15px; font-size:13px; font-weight:600; }
+  #pearly-app .ck-proc{ display:flex; justify-content:space-between; padding:12px 15px; border-bottom:1px solid #f0f0f0; }
+  #pearly-app .ck-proc:last-child{ border:none; }
+  #pearly-app .ck-code-badge{ display:inline-block; background:#e8f0ff; color:#335eea; padding:3px 7px;
+    border-radius:4px; font-size:10px; font-weight:600; margin:3px 5px 3px 0; }
+  #pearly-app .ck-totals{ background:#fff; margin:0 18px 14px; padding:15px; border-radius:8px; box-shadow:0 1px 6px rgba(0,0,0,.08); }
+  #pearly-app .ck-total-row{ display:flex; justify-content:space-between; margin-bottom:9px; font-size:13px; color:#666; }
+  #pearly-app .ck-total-row:last-child{ margin:0; padding-top:9px; border-top:1px solid #f0f0f0; font-weight:700; color:#333; font-size:14px; }
+  #pearly-app .ck-payment{ display:flex; align-items:center; justify-content:space-between; padding:13px 15px;
+    background:#f8f9fa; border-radius:8px; margin-bottom:11px; cursor:pointer; transition:.3s; }
+  #pearly-app .ck-payment:active{ background:#f0f2f5; }
+  #pearly-app .ck-payment.expanded{ background:#e8f0ff; flex-direction:column; align-items:stretch; }
+  #pearly-app .ck-payment-head{ display:flex; align-items:center; justify-content:space-between; width:100%; }
+  #pearly-app .ck-payment-left{ display:flex; align-items:center; gap:11px; }
+  #pearly-app .ck-payment-name{ font-size:14px; font-weight:500; color:#333; }
+  #pearly-app .ck-payment-amt{ font-size:14px; font-weight:600; color:#333; }
+  #pearly-app .ck-expand{ display:none; margin-top:15px; padding-top:15px; border-top:1px solid #d0e0ff; }
+  #pearly-app .ck-payment.expanded .ck-expand{ display:block; }
+  #pearly-app .ck-form-group{ margin-bottom:11px; }
+  #pearly-app .ck-form-label{ font-size:12px; color:#666; margin-bottom:5px; display:block; }
+  #pearly-app .ck-form-input{ width:100%; padding:9px 11px; border:1px solid #d0d0d0; border-radius:6px;
+    font-size:14px; font-family:inherit; }
+  #pearly-app .ck-form-input:focus{ outline:none; border-color:#335eea; }
+  #pearly-app .ck-form-row{ display:flex; gap:11px; }
+  #pearly-app .ck-form-row .ck-form-group{ flex:1; }
+  #pearly-app .ck-submit{ width:100%; padding:11px; background:#335eea; color:#fff; border:none; border-radius:6px;
+    font-size:14px; font-weight:600; cursor:pointer; margin-top:6px; transition:.2s; font-family:inherit; }
+  #pearly-app .ck-submit:active{ background:#2347c5; }
+  #pearly-app .ck-back{ display:block; text-align:center; font-size:13px; color:#335eea; text-decoration:none;
+    margin-bottom:18px; cursor:pointer; }
+  #pearly-app .ck-terms{ font-size:11px; color:#999; text-align:center; line-height:1.4; }
+  #pearly-app .ck-terms span{ color:#335eea; }
+  #pearly-app .ck-overlay{ position:absolute; inset:0; background:rgba(0,0,0,.5); display:none;
+    align-items:center; justify-content:center; z-index:50; border-radius:33px; }
+  #pearly-app .ck-overlay.visible{ display:flex; }
+  #pearly-app .ck-processing{ background:#fff; padding:30px 40px; border-radius:16px; text-align:center; box-shadow:0 8px 32px rgba(0,0,0,.3); }
+  #pearly-app .ck-spinner{ width:44px; height:44px; border:5px solid #f0f0f0; border-top-color:#335eea;
+    border-radius:50%; animation:pa-spin .8s linear infinite; margin:0 auto 16px; }
+  @keyframes pa-spin{ to{transform:rotate(360deg);} }
+  #pearly-app .ck-plan{ background:#f8f9fa; border-radius:12px; padding:16px; margin-bottom:14px; cursor:pointer;
+    transition:.2s; border:2px solid transparent; }
+  #pearly-app .ck-plan.sel{ background:#e8f0ff; border-color:#335eea; }
+  #pearly-app .ck-radio{ width:20px; height:20px; border:2px solid #d0d0d0; border-radius:50%; flex-shrink:0; }
+  #pearly-app .ck-plan.sel .ck-radio{ border-color:#335eea; background:#335eea; }
+  #pearly-app .ck-reset{ display:flex; align-items:center; justify-content:center; gap:8px; margin:14px auto 0;
+    background:#fff; border:1px solid var(--line); padding:10px 18px; border-radius:30px; cursor:pointer;
+    font-size:13px; font-weight:600; color:var(--slate); transition:.2s; }
+  #pearly-app .ck-reset:hover{ color:var(--blue); border-color:#C7D2F5; }
+  #pearly-app .ck-reset svg{ width:14px; height:14px; }
+  #pearly-app .ck-hint{ font-size:12px; color:var(--mist); text-align:center; margin-top:14px; }
+
+  /* ---- ROI (Screen 7) ---- */
+  #pearly-app .roi-field{ margin-bottom:18px; }
+  #pearly-app .roi-field label{ font-size:13px; font-weight:650; color:var(--ink); display:flex;
+    justify-content:space-between; align-items:baseline; margin-bottom:8px; }
+  #pearly-app .roi-field label .val{ color:var(--blue); font-family:var(--font-display); font-weight:700; font-size:15px; }
+  #pearly-app .roi-field input[type=range]{ width:100%; -webkit-appearance:none; appearance:none; height:6px;
+    border-radius:6px; background:var(--line); outline:none; }
+  #pearly-app .roi-field input[type=range]::-webkit-slider-thumb{ -webkit-appearance:none; appearance:none;
+    width:22px; height:22px; border-radius:50%; background:var(--blue); cursor:pointer; box-shadow:0 2px 6px rgba(43,89,232,.4); }
+  #pearly-app .roi-field input[type=range]::-moz-range-thumb{ width:22px; height:22px; border:none; border-radius:50%;
+    background:var(--blue); cursor:pointer; box-shadow:0 2px 6px rgba(43,89,232,.4); }
+  #pearly-app .roi-result{ border-radius:var(--r-md); padding:20px; color:#fff;
+    background:linear-gradient(135deg,var(--blue),var(--blue-deep)); box-shadow:var(--shadow-card); margin:6px 0 14px; }
+  #pearly-app .roi-result .rtop{ font-size:12px; opacity:.8; letter-spacing:.04em; text-transform:uppercase; }
+  #pearly-app .roi-result .rbig{ font-family:var(--font-display); font-weight:700; font-size:40px; line-height:1; margin:6px 0 4px; letter-spacing:-.02em; }
+  #pearly-app .roi-result .rsub{ font-size:13px; opacity:.9; }
+  #pearly-app .roi-break{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px; }
+  #pearly-app .roi-break .rb{ border:1px solid var(--line); border-radius:var(--r-md); padding:14px; background:var(--white); }
+  #pearly-app .roi-break .rb b{ display:block; font-family:var(--font-display); font-weight:700; font-size:21px; color:var(--ink); letter-spacing:-.02em; }
+  #pearly-app .roi-break .rb span{ font-size:11.5px; color:var(--mist); line-height:1.35; display:block; margin-top:4px; }
+  #pearly-app .roi-foot{ font-size:11px; color:var(--mist); line-height:1.5; margin-top:4px; }
+
+  /* ---- Case studies (Screen 8) ---- */
+  #pearly-app .cs{ display:grid; gap:12px; }
+  #pearly-app .cs-card{ display:block; text-decoration:none; color:inherit; border:1px solid var(--line);
+    border-radius:var(--r-md); background:var(--white); padding:16px; box-shadow:var(--shadow-card); transition:.16s ease; }
+  #pearly-app .cs-card:hover{ border-color:#C7D2F5; transform:translateY(-1px); box-shadow:var(--shadow-pop); }
+  #pearly-app .cs-card .co{ display:flex; align-items:center; gap:8px; margin-bottom:12px; }
+  #pearly-app .cs-card .co .badge{ font-size:10px; font-weight:700; letter-spacing:.08em; text-transform:uppercase;
+    color:var(--blue); background:#EEF2FE; padding:4px 8px; border-radius:6px; }
+  #pearly-app .cs-card .co .name{ font-family:var(--font-display); font-weight:650; font-size:15px; color:var(--ink); }
+  #pearly-app .cs-metrics{ display:flex; gap:14px; flex-wrap:wrap; margin-bottom:12px; }
+  #pearly-app .cs-metrics .m b{ display:block; font-family:var(--font-display); font-weight:700; font-size:20px;
+    color:var(--blue); line-height:1; letter-spacing:-.02em; }
+  #pearly-app .cs-metrics .m span{ font-size:11px; color:var(--mist); line-height:1.3; display:block; margin-top:4px; max-width:120px; }
+  #pearly-app .cs-card .read{ font-size:12.5px; font-weight:650; color:var(--blue); display:inline-flex; align-items:center; gap:5px; }
+  #pearly-app .cs-card .read svg{ width:13px; height:13px; }
+
+  #pearly-app .navbar{ position:absolute; left:0; right:0; bottom:0; z-index:6;
+    background:linear-gradient(transparent,var(--white) 28%); padding:24px 18px 18px; display:flex; gap:10px; align-items:center; }
+  #pearly-app .btn{ flex:1 1 auto; border:0; border-radius:13px; padding:15px 18px; font-size:15px; font-weight:650;
+    cursor:pointer; transition:.16s ease; font-family:var(--font-body); display:inline-flex; align-items:center;
+    justify-content:center; gap:8px; }
+  #pearly-app .btn-primary{ background:var(--blue); color:#fff; box-shadow:0 6px 18px rgba(43,89,232,.28); }
+  #pearly-app .btn-primary:hover{ background:var(--blue-deep); }
+  #pearly-app .btn-primary:disabled{ background:#C3CCEA; box-shadow:none; cursor:not-allowed; }
+  #pearly-app .btn-ghost{ flex:0 0 auto; background:var(--white); border:1.5px solid var(--line); color:var(--slate); padding:15px; width:52px; }
+  #pearly-app .btn-ghost:hover{ border-color:#C7D2F5; color:var(--blue); }
+  #pearly-app .btn svg{ width:18px; height:18px; }
+
+  #pearly-app .inline-cta{ width:100%; border:0; border-radius:13px; padding:15px; font-size:15px; font-weight:650;
+    background:var(--blue); color:#fff; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px;
+    box-shadow:0 6px 18px rgba(43,89,232,.28); transition:.16s ease; font-family:inherit; text-decoration:none; }
+  #pearly-app .inline-cta:hover{ background:var(--blue-deep); }
+  #pearly-app .inline-cta.secondary{ background:var(--white); color:var(--blue); border:1.5px solid var(--line); box-shadow:none; }
+  #pearly-app .inline-cta svg{ width:17px; height:17px; }
+  #pearly-app .pearly-foot{ font-size:11px; color:var(--mist); text-align:center; margin-top:28px; }
+</style>
+
+<div class="device">
+  <div class="topbar">
+    <!-- LOGO: official Pearly blue wordmark, injected from Pearly_Logo_HighRes.svg -->
+    <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="30 140 1390 515" preserveAspectRatio="xMidYMid meet" class="brand-mark" role="img" aria-label="Pearly"><defs><clipPath id="98306d4f3d"><path d="M 1273 179 L 1408.125 179 L 1408.125 323 L 1273 323 Z M 1273 179 "/></clipPath><clipPath id="75850552c7"><path d="M 1273 238 L 1408.125 238 L 1408.125 382 L 1273 382 Z M 1273 238 "/></clipPath><clipPath id="0aea8336b4"><path d="M 1273 296 L 1408.125 296 L 1408.125 440 L 1273 440 Z M 1273 296 "/></clipPath></defs><g id="fd12d6ddad"><path style=" stroke:none;fill-rule:nonzero;fill:#b8c7f4;fill-opacity:1;" d="M 1153.613281 280.078125 C 1147.839844 285.851562 1143.957031 291.636719 1135.035156 287.484375 C 1130.855469 285.542969 1126.691406 280.304688 1123.003906 276.757812 C 1122.628906 276.390625 1122.628906 276.019531 1123.003906 275.644531 C 1162.058594 236.585938 1201.109375 197.527344 1240.148438 158.46875 C 1250.183594 148.429688 1259.273438 160.003906 1265.746094 166.898438 C 1266.09375 167.265625 1266.089844 167.628906 1265.734375 167.984375 C 1228.390625 205.402344 1191.019531 242.765625 1153.613281 280.078125 Z M 1153.613281 280.078125 "/><path style=" stroke:none;fill-rule:nonzero;fill:#b8c7f4;fill-opacity:1;" d="M 1314.003906 157.511719 C 1317.058594 159.890625 1321.082031 164.058594 1323.503906 167.125 C 1323.792969 167.492188 1323.777344 167.835938 1323.445312 168.152344 C 1284.378906 207.242188 1245.3125 246.324219 1206.246094 285.402344 C 1196.394531 295.253906 1187.542969 283.0625 1181.054688 276.519531 C 1180.714844 276.171875 1180.722656 275.824219 1181.070312 275.476562 C 1218.824219 237.675781 1256.59375 199.898438 1294.386719 162.140625 C 1300.210938 156.328125 1305.785156 151.105469 1314.003906 157.511719 Z M 1314.003906 157.511719 "/><path style=" stroke:none;fill-rule:nonzero;fill:#b8c7f4;fill-opacity:1;" d="M 1382.316406 166.605469 C 1382.851562 167.148438 1382.851562 167.6875 1382.316406 168.222656 C 1343.875 206.691406 1305.269531 245.304688 1266.492188 284.0625 C 1255.683594 294.859375 1247.777344 285.316406 1240.050781 276.519531 C 1239.757812 276.1875 1239.769531 275.871094 1240.078125 275.5625 C 1279.238281 236.371094 1318.40625 197.195312 1357.574219 158.03125 C 1367.101562 148.515625 1375.941406 160.214844 1382.316406 166.605469 Z M 1382.316406 166.605469 "/><g clip-rule="nonzero" clip-path="url(#98306d4f3d)"><path style=" stroke:none;fill-rule:nonzero;fill:#b8c7f4;fill-opacity:1;" d="M 1408.125 194.914062 L 1408.125 198.699219 C 1407.296875 200.644531 1407.015625 202.628906 1405.464844 204.175781 C 1366.023438 243.6875 1326.550781 283.167969 1287.054688 322.621094 C 1286.714844 322.949219 1286.375 322.957031 1286.027344 322.648438 C 1281.636719 318.636719 1274.597656 312.738281 1273.742188 306.9375 C 1273.234375 303.492188 1274.203125 300.546875 1276.652344 298.097656 C 1315.9375 258.796875 1355.222656 219.496094 1394.515625 180.203125 C 1394.808594 179.910156 1395.117188 179.894531 1395.445312 180.148438 C 1401.113281 184.519531 1405.339844 189.441406 1408.125 194.914062 Z M 1408.125 194.914062 "/></g><g clip-rule="nonzero" clip-path="url(#75850552c7)"><path style=" stroke:none;fill-rule:nonzero;fill:#b8c7f4;fill-opacity:1;" d="M 1408.125 254.558594 L 1408.125 257.824219 C 1407.210938 259.933594 1406.675781 262.089844 1405 263.765625 C 1365.792969 303.019531 1326.558594 342.273438 1287.292969 381.519531 C 1286.925781 381.875 1286.554688 381.882812 1286.179688 381.546875 C 1278.527344 374.621094 1267.464844 366.285156 1278.34375 355.390625 C 1317.042969 316.625 1355.769531 277.878906 1394.515625 239.15625 C 1394.855469 238.828125 1395.195312 238.824219 1395.542969 239.144531 C 1401.414062 244.5625 1406.421875 248.546875 1408.125 254.558594 Z M 1408.125 254.558594 "/></g><path style=" stroke:none;fill-rule:nonzero;fill:#335eea;fill-opacity:1;" d="M 866.828125 269.480469 L 916.789062 269.480469 C 916.929688 269.480469 917.054688 269.53125 917.15625 269.632812 C 917.257812 269.734375 917.308594 269.855469 917.308594 270 L 917.308594 576.175781 C 917.308594 576.320312 917.257812 576.441406 917.15625 576.542969 C 917.054688 576.644531 916.929688 576.695312 916.789062 576.695312 L 866.828125 576.695312 C 866.683594 576.695312 866.5625 576.644531 866.460938 576.542969 C 866.359375 576.441406 866.308594 576.320312 866.308594 576.175781 L 866.308594 270 C 866.308594 269.855469 866.359375 269.734375 866.460938 269.632812 C 866.5625 269.53125 866.683594 269.480469 866.828125 269.480469 Z M 866.828125 269.480469 "/><path style=" stroke:none;fill-rule:nonzero;fill:#335eea;fill-opacity:1;" d="M 98.007812 472.496094 L 98.007812 575.921875 C 98.007812 576.445312 97.746094 576.710938 97.21875 576.710938 L 43.320312 576.710938 C 43.109375 576.710938 42.929688 576.636719 42.78125 576.488281 C 42.632812 576.339844 42.558594 576.160156 42.558594 575.949219 L 42.558594 278.445312 C 42.558594 278.050781 42.761719 277.851562 43.164062 277.839844 C 71.226562 277.777344 99.328125 277.785156 127.464844 277.871094 C 143.636719 277.925781 153.015625 278.039062 155.597656 278.207031 C 201.785156 281.191406 244.117188 302.195312 253.730469 351.476562 C 262.609375 396.988281 244.960938 441.429688 201.320312 460.179688 C 168.992188 474.058594 137.371094 471.246094 98.921875 471.570312 C 98.3125 471.578125 98.007812 471.886719 98.007812 472.496094 Z M 98.007812 321.382812 L 98.007812 427.351562 C 98.007812 427.5 98.0625 427.625 98.164062 427.730469 C 98.269531 427.835938 98.394531 427.886719 98.542969 427.886719 L 148.265625 427.886719 C 149.964844 427.886719 151.664062 427.808594 153.359375 427.652344 C 155.050781 427.496094 156.734375 427.257812 158.402344 426.945312 C 160.074219 426.632812 161.722656 426.242188 163.351562 425.777344 C 164.980469 425.308594 166.582031 424.769531 168.152344 424.15625 C 169.726562 423.542969 171.261719 422.855469 172.761719 422.097656 C 174.265625 421.339844 175.722656 420.515625 177.136719 419.625 C 178.554688 418.734375 179.917969 417.777344 181.234375 416.757812 C 182.550781 415.738281 183.808594 414.664062 185.015625 413.527344 C 186.21875 412.390625 187.359375 411.203125 188.4375 409.960938 C 189.519531 408.722656 190.53125 407.433594 191.476562 406.097656 C 192.421875 404.761719 193.296875 403.386719 194.097656 401.96875 C 194.902344 400.554688 195.628906 399.105469 196.28125 397.621094 C 196.929688 396.136719 197.503906 394.628906 198 393.089844 C 198.492188 391.554688 198.90625 389.996094 199.238281 388.421875 C 199.570312 386.847656 199.820312 385.261719 199.984375 383.664062 C 200.152344 382.066406 200.234375 380.464844 200.234375 378.859375 L 200.234375 369.875 C 200.234375 368.269531 200.152344 366.667969 199.984375 365.070312 C 199.820312 363.472656 199.570312 361.886719 199.238281 360.3125 C 198.90625 358.734375 198.492188 357.179688 198 355.644531 C 197.503906 354.105469 196.929688 352.597656 196.28125 351.113281 C 195.628906 349.628906 194.902344 348.179688 194.097656 346.765625 C 193.296875 345.347656 192.421875 343.972656 191.476562 342.636719 C 190.53125 341.300781 189.519531 340.011719 188.4375 338.773438 C 187.359375 337.53125 186.21875 336.34375 185.015625 335.207031 C 183.808594 334.070312 182.550781 332.996094 181.234375 331.976562 C 179.917969 330.957031 178.554688 330 177.136719 329.109375 C 175.722656 328.21875 174.265625 327.394531 172.761719 326.636719 C 171.261719 325.878906 169.726562 325.191406 168.152344 324.578125 C 166.582031 323.964844 164.980469 323.421875 163.351562 322.957031 C 161.722656 322.492188 160.074219 322.101562 158.402344 321.789062 C 156.734375 321.476562 155.050781 321.238281 153.359375 321.082031 C 151.664062 320.925781 149.964844 320.847656 148.265625 320.847656 L 98.542969 320.847656 C 98.394531 320.847656 98.269531 320.898438 98.164062 321.003906 C 98.0625 321.109375 98.007812 321.234375 98.007812 321.382812 Z M 98.007812 321.382812 "/><g clip-rule="nonzero" clip-path="url(#0aea8336b4)"><path style=" stroke:none;fill-rule:nonzero;fill:#b8c7f4;fill-opacity:1;" d="M 1408.125 312.289062 L 1408.125 315.582031 C 1407.488281 318.179688 1405.753906 320.898438 1402.917969 323.730469 C 1364.3125 362.386719 1325.695312 401.019531 1287.066406 439.628906 C 1286.769531 439.917969 1286.457031 439.921875 1286.140625 439.640625 C 1276.808594 431.351562 1267.96875 423.988281 1278.792969 413.148438 C 1317.464844 374.4375 1356.148438 335.746094 1394.839844 297.070312 C 1395.179688 296.734375 1395.515625 296.734375 1395.855469 297.070312 C 1400.316406 301.363281 1406.507812 306.164062 1408.125 312.289062 Z M 1408.125 312.289062 "/></g><path style=" stroke:none;fill-rule:nonzero;fill:#335eea;fill-opacity:1;" d="M 613.511719 454.324219 C 613.875 429.832031 613.101562 403.746094 581.675781 401.183594 C 563.171875 399.675781 551.234375 405.757812 535.644531 414.699219 C 530.5 417.636719 526.527344 419.304688 523.722656 419.710938 C 508.371094 421.90625 502.796875 405.476562 496.925781 394.722656 C 496.824219 394.53125 496.789062 394.332031 496.828125 394.117188 C 496.863281 393.90625 496.964844 393.726562 497.125 393.582031 C 523.84375 369.875 555.304688 359.042969 591.5 361.078125 C 620.953125 362.738281 644.835938 378.324219 656.277344 405.253906 C 660.902344 416.128906 663.226562 427.179688 663.246094 438.402344 C 663.328125 484.238281 663.339844 530.066406 663.273438 575.894531 C 663.273438 576.382812 663.027344 576.628906 662.542969 576.640625 C 653.929688 576.808594 645.386719 576.785156 636.914062 576.570312 C 622.601562 576.21875 622.179688 562.535156 618.464844 551.316406 C 618.285156 550.78125 617.984375 550.695312 617.5625 551.0625 C 598.972656 567.222656 581.761719 577.90625 556.625 579.707031 C 535.066406 581.257812 511.324219 576.976562 497.40625 558.777344 C 488.484375 547.132812 485.023438 530.664062 486.851562 516.179688 C 492.777344 469.148438 561.101562 457.71875 597.875 455.929688 C 602.828125 455.683594 607.785156 455.417969 612.75 455.125 C 613.257812 455.097656 613.511719 454.832031 613.511719 454.324219 Z M 612.679688 486.152344 C 595.058594 487.277344 577.722656 488.742188 561.144531 493.910156 C 545.3125 498.835938 533.898438 506.183594 535.191406 523.878906 C 536.121094 536.4375 544.902344 542.390625 556.894531 544.277344 C 578.988281 547.738281 598.183594 538.476562 613.058594 522.371094 C 613.371094 522.035156 613.523438 521.628906 613.523438 521.164062 L 613.511719 486.925781 C 613.511719 486.375 613.234375 486.113281 612.679688 486.152344 Z M 612.679688 486.152344 "/><path style=" stroke:none;fill-rule:nonzero;fill:#335eea;fill-opacity:1;" d="M 760.109375 400.550781 C 767.300781 386.277344 779.109375 372.003906 793.28125 365.414062 C 806.550781 359.25 825.214844 358.375 838.300781 366.652344 C 838.695312 366.90625 838.875 367.261719 838.835938 367.722656 C 837.886719 379.210938 836.882812 390.691406 835.824219 402.167969 C 835.121094 409.871094 832.488281 412.894531 824.707031 411.9375 C 820.042969 411.375 815.375 410.859375 810.703125 410.390625 C 786.496094 407.96875 772.75 422.1875 763.96875 442.332031 C 763 444.546875 762.515625 446.960938 762.515625 449.582031 C 762.527344 491.71875 762.523438 533.859375 762.503906 576.007812 C 762.503906 576.476562 762.269531 576.710938 761.800781 576.710938 L 712.148438 576.710938 C 711.941406 576.710938 711.765625 576.636719 711.621094 576.488281 C 711.476562 576.339844 711.402344 576.160156 711.402344 575.949219 L 711.390625 365.203125 C 711.390625 365.066406 711.4375 364.949219 711.53125 364.855469 C 711.621094 364.757812 711.734375 364.710938 711.867188 364.710938 C 721.128906 364.664062 730.402344 364.667969 739.691406 364.722656 C 748.683594 364.78125 754.933594 366.046875 756.242188 375.761719 C 757.328125 383.964844 758.375 392.183594 759.378906 400.421875 C 759.410156 400.605469 759.515625 400.714844 759.699219 400.746094 C 759.882812 400.777344 760.019531 400.710938 760.109375 400.550781 Z M 760.109375 400.550781 "/><path style=" stroke:none;fill-rule:nonzero;fill:#335eea;fill-opacity:1;" d="M 320.113281 477.847656 C 321.996094 511.476562 338.308594 538.984375 375.167969 540.378906 C 396.304688 541.179688 411.8125 533.3125 429.628906 523.1875 C 433.203125 521.164062 436.902344 520.875 440.71875 522.332031 C 442.894531 523.164062 445.109375 525.023438 447.363281 527.90625 C 451.695312 533.453125 456.039062 538.964844 460.394531 544.445312 C 460.695312 544.820312 460.6875 545.195312 460.378906 545.570312 C 444.84375 563.984375 421.929688 574.132812 398.175781 577.835938 C 324.136719 589.378906 273.613281 548.316406 269.210938 474.382812 C 265.886719 418.851562 297.917969 370.117188 355.421875 362.332031 C 385.371094 358.277344 417.667969 365.597656 438.582031 387.964844 C 458.15625 408.914062 466.136719 441.132812 462.265625 469.050781 C 461.550781 474.203125 458.316406 476.792969 452.554688 476.820312 C 408.617188 476.980469 364.675781 477.101562 320.730469 477.1875 C 320.289062 477.1875 320.082031 477.40625 320.113281 477.847656 Z M 348.285156 402.832031 C 332.101562 410.867188 323.417969 427.492188 321.125 445.511719 C 321.058594 446.074219 321.304688 446.355469 321.855469 446.355469 L 416.625 446.34375 C 416.972656 446.34375 417.152344 446.167969 417.160156 445.820312 C 417.511719 425.226562 407.238281 405.632812 387.085938 399.945312 C 374.757812 396.453125 359.714844 397.15625 348.285156 402.832031 Z M 348.285156 402.832031 "/><path style=" stroke:none;fill-rule:nonzero;fill:#335eea;fill-opacity:1;" d="M 1055.945312 505.296875 C 1057.773438 499.046875 1059.859375 492.886719 1062.207031 486.8125 C 1076.355469 450.15625 1090.535156 413.511719 1104.75 376.871094 C 1107.816406 368.988281 1111.703125 364.78125 1120.230469 364.738281 C 1133.410156 364.671875 1146.648438 364.667969 1159.945312 364.722656 C 1160.027344 364.722656 1160.101562 364.742188 1160.171875 364.78125 C 1160.246094 364.820312 1160.300781 364.875 1160.347656 364.945312 C 1160.390625 365.011719 1160.414062 365.085938 1160.421875 365.167969 C 1160.429688 365.25 1160.414062 365.324219 1160.382812 365.398438 C 1122.195312 454.796875 1083.976562 544.238281 1045.726562 633.722656 C 1042.347656 641.632812 1038.097656 645.84375 1029.585938 645.953125 C 1016.769531 646.113281 1003.972656 646.117188 991.191406 645.96875 C 990.59375 645.960938 990.417969 645.683594 990.671875 645.136719 L 1029.65625 561.4375 C 1029.859375 561.015625 1029.867188 560.582031 1029.667969 560.140625 L 944.582031 365.527344 C 944.375 365.058594 944.53125 364.816406 945.046875 364.808594 C 959.015625 364.601562 972.921875 364.574219 986.761719 364.722656 C 995.191406 364.808594 1000.539062 366.878906 1003.703125 374.621094 C 1018.828125 411.566406 1033.941406 448.523438 1049.046875 485.492188 C 1051.398438 491.25 1052.875 498.78125 1055.210938 505.3125 C 1055.472656 506.0625 1055.71875 506.058594 1055.945312 505.296875 Z M 1055.945312 505.296875 "/></g></svg>
+    <div class="ctx" id="ctx" hidden></div>
+    <button class="restart" id="restart" title="Start over" aria-label="Start over">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+    </button>
+  </div>
+  <div class="progress"><i id="bar"></i></div>
+
+  <div class="stage" id="stage">
+
+    <!-- ===== SCREEN 1 — PERSONA & ICP ===== -->
+    <section class="screen active" data-screen="1">
+      <div class="eyebrow">Pearly Platform Tour</div>
+      <h1 class="title">Let's tailor this walkthrough to you.</h1>
+      <p class="lede">Tell us about the organization and your role. We'll shape the next few screens around what matters most to you.</p>
+      <div class="seg-label">Organization size</div>
+      <div class="choices" id="icp-choices"></div>
+      <div class="persona-wrap" id="persona-wrap">
+        <div class="seg-label">Your role</div>
+        <div class="choices" id="persona-choices"></div>
+      </div>
+    </section>
+
+    <!-- ===== SCREEN 2 — PAIN POINTS ===== -->
+    <section class="screen" data-screen="2">
+      <div class="eyebrow">The problem</div>
+      <h1 class="title" id="pain-title">Getting paid is hard.</h1>
+      <p class="lede" id="pain-lede"></p>
+      <div class="pain" id="pain-list"></div>
+    </section>
+
+    <!-- ===== SCREEN 3 — HOW IT WORKS ===== -->
+    <section class="screen" data-screen="3">
+      <div class="eyebrow">The Pearly solution · 1 of 3</div>
+      <h1 class="title">Hands-free patient billing &amp; A/R.</h1>
+      <p class="lede" id="flow-lede"></p>
+      <div class="flow" id="flow-list"></div>
+    </section>
+
+    <!-- ===== SCREEN 4 — CAPABILITIES ===== -->
+    <section class="screen" data-screen="4">
+      <div class="eyebrow">The Pearly solution · 2 of 3</div>
+      <h1 class="title">One platform for the whole revenue cycle.</h1>
+      <p class="lede" id="feat-lede"></p>
+      <div class="feat-grid" id="feat-grid"></div>
+    </section>
+
+    <!-- ===== SCREEN 5 — WHY DIFFERENT + PROOF ===== -->
+    <section class="screen" data-screen="5">
+      <div class="eyebrow">The Pearly solution · 3 of 3</div>
+      <h1 class="title">Why teams choose Pearly.</h1>
+      <p class="lede" id="diff-lede"></p>
+      <div class="diff" id="diff-list"></div>
+      <div class="seg-label">Typical results</div>
+      <div class="proof" id="proof-grid"></div>
+    </section>
+
+    <!-- ===== SCREEN 6 — PATIENT CHECKOUT (native demo) ===== -->
+    <section class="screen" data-screen="6">
+      <div class="eyebrow">See it live</div>
+      <h1 class="title">The patient checkout experience.</h1>
+      <p class="lede">Tap through exactly what your patients see — from the first text to a paid balance. Try every step.</p>
+
+      <div class="ck-phone">
+        <div class="ck-notch"></div>
+        <div class="ck-wrap" id="ck-wrap">
+
+          <!-- s1: lock screen + SMS -->
+          <div class="ck-screen ck-lock active" id="ck1">
+            <div class="ck-status">
+              <span>Smile Tree Dental</span>
+              <span>100% &#9646;</span>
+            </div>
+            <div class="ck-time">9:41</div>
+            <div class="ck-date">Monday, January 12</div>
+            <div class="ck-notif" data-go="2">
+              <div class="ck-notif-head">
+                <div class="ck-notif-icon">
+                  <svg width="13" height="13" viewBox="0 0 640 640"><path fill="#fff" d="M64 304c0 56.5 20.8 108.5 55.7 149.5L64 576l148.7-54.1c32.6 14.2 69 22.1 107.3 22.1 141.4 0 256-107.5 256-240S461.4 64 320 64 64 171.5 64 304z"/></svg>
+                </div>
+                <span>MESSAGES</span>
+                <span style="margin-left:auto;color:#999">now</span>
+              </div>
+              <div class="ck-notif-body">
+                <strong>Hi Kira,</strong> you have a $202.50 balance due to Smile Tree Dental. Tap below to review your visit and pay:
+                <span class="ck-notif-link">bill.care/At9Pcv</span>
+              </div>
+            </div>
+            <div style="text-align:center;font-size:11px;opacity:.75;margin-top:14px">Tap the message to continue ↑</div>
+          </div>
+
+          <!-- s2: DOB verify -->
+          <div class="ck-screen" id="ck2" style="background:#fff">
+            <div class="ck-header">
+              <div class="ck-logo"><img src="https://6482091.fs1.hubspotusercontent-na1.net/hubfs/6482091/STDG.png" alt="Smile Tree Dental Group"></div>
+              <div style="font-size:15px;font-weight:600;color:#333">Identity Verification</div>
+            </div>
+            <div class="ck-content">
+              <p style="font-size:12.5px;color:#666;margin-bottom:18px;text-align:center">Enter your date of birth to securely view and pay your balance</p>
+              <div class="ck-dob">
+                <div class="ck-dob-field"><label class="ck-dob-label">Month</label><input class="ck-dob-input" value="12" maxlength="2"></div>
+                <div class="ck-dob-field"><label class="ck-dob-label">Day</label><input class="ck-dob-input" value="10" maxlength="2"></div>
+                <div class="ck-dob-field"><label class="ck-dob-label">Year</label><input class="ck-dob-input" value="1987" maxlength="4"></div>
+              </div>
+              <button class="ck-btn" data-go="3">Verify</button>
+              <div style="text-align:center;font-size:11px;color:#999;margin-top:14px">🔒 Secured &amp; encrypted · SSL/AES-256</div>
+            </div>
+          </div>
+
+          <!-- s3: balance + history -->
+          <div class="ck-screen" id="ck3" style="background:#fff">
+            <div class="ck-header"><div class="ck-logo"><img src="https://6482091.fs1.hubspotusercontent-na1.net/hubfs/6482091/STDG.png" alt="Smile Tree Dental Group"></div></div>
+            <div style="padding:22px 20px">
+              <h1 class="ck-greeting">Hello Kira!</h1>
+              <p style="font-size:12.5px;color:#666;margin-bottom:20px;text-align:center">Review your balance due to Smile Tree below and pay:</p>
+              <div style="text-align:center;font-size:12px;color:#999;margin-bottom:6px">Total Due Now</div>
+              <div class="ck-amount"><span class="ck-amount-sym">$</span><span class="ck-amount-val">202.50</span></div>
+              <button class="ck-pay-btn" data-go="5"><span>Pay Total Now</span><span>$202.50</span></button>
+              <button class="ck-pay-btn alt" data-go="6"><span>Pay Over Time</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" style="fill:#335eea"><path d="M9 6l6 6-6 6"/></svg>
+              </button>
+              <div class="ck-history">
+                <div class="ck-history-title">History</div>
+                <div class="ck-hist-item" data-go="4">
+                  <div class="ck-hist-icon"><svg width="18" height="18" viewBox="0 0 640 640"><path fill="#525a6b" d="M320 312c66.3 0 120-53.7 120-120S386.3 72 320 72s-120 53.7-120 120 53.7 120 120 120zm-29.7 56C191.8 368 112 447.8 112 546.3c0 16.4 13.3 29.7 29.7 29.7h356.6c16.4 0 29.7-13.3 29.7-29.7 0-98.5-79.8-178.3-178.3-178.3z"/></svg></div>
+                  <div class="ck-hist-detail"><div class="ck-hist-date">12/1/2025</div><div class="ck-hist-amt">$202.50</div></div>
+                  <div class="ck-badge ck-badge-visit">Visit</div>
+                </div>
+                <div class="ck-hist-item">
+                  <div class="ck-hist-icon"><svg width="18" height="18" viewBox="0 0 640 640"><path fill="#2dd28b" d="M64 192v32h512v-32c0-35.3-28.7-64-64-64H128c-35.3 0-64 28.7-64 64zm0 80v176c0 35.3 28.7 64 64 64h384c35.3 0 64-28.7 64-64V272H64z"/></svg></div>
+                  <div class="ck-hist-detail"><div class="ck-hist-date">11/9/2025</div><div class="ck-hist-amt">$50.00</div></div>
+                  <div class="ck-badge ck-badge-pay">Payment</div>
+                </div>
+                <div class="ck-hist-item">
+                  <div class="ck-hist-icon"><svg width="18" height="18" viewBox="0 0 640 640"><path fill="#ff9838" d="M192 144c26.5 0 48 21.5 48 48s-21.5 48-48 48-48-21.5-48-48 21.5-48 48-48zm256 256c26.5 0 48 21.5 48 48s-21.5 48-48 48-48-21.5-48-48 21.5-48 48-48zM537 137c9.4-9.4 9.4-24.6 0-33.9s-24.6-9.4-33.9 0L103 503c-9.4 9.4-9.4 24.6 0 33.9s24.6 9.4 33.9 0z"/></svg></div>
+                  <div class="ck-hist-detail"><div class="ck-hist-date">7/12/2025</div><div class="ck-hist-amt">$14.00</div></div>
+                  <div class="ck-badge ck-badge-adj">Adjust</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- s4: visit detail (slides up) -->
+          <div class="ck-screen ck-slide" id="ck4" style="background:rgba(123,143,163,.85)">
+            <div class="ck-visit-head">
+              <button class="ck-close" data-go="3">✕</button>
+              <div class="ck-logo"><img src="https://6482091.fs1.hubspotusercontent-na1.net/hubfs/6482091/STDG.png" alt="Smile Tree Dental Group"></div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:14px">
+                <div><div style="font-size:13px;font-weight:600">Patient Visit</div><div style="font-size:11px;opacity:.9">12/1/2025</div></div>
+                <div style="text-align:right"><div style="font-size:11px;opacity:.9">Kira Smith</div><div style="font-size:11px;opacity:.9">DOB: 12/10/1987</div></div>
+              </div>
+            </div>
+            <div class="ck-card">
+              <div class="ck-card-head">Visit Details</div>
+              <div style="padding:6px 15px">
+                <div class="ck-proc">
+                  <div><div><span class="ck-code-badge">D1110</span><span style="font-size:11px;color:#335eea;font-weight:600">Preventive</span></div><div style="font-size:12.5px;color:#333">Adult Professional Cleaning</div></div>
+                  <div style="font-size:14px;font-weight:600;color:#333">$120.00</div>
+                </div>
+                <div class="ck-proc">
+                  <div><div><span class="ck-code-badge">D1206</span><span style="font-size:11px;color:#335eea;font-weight:600">Preventive</span></div><div style="font-size:12.5px;color:#333">Fluoride Varnish</div></div>
+                  <div style="font-size:14px;font-weight:600;color:#333">$82.50</div>
+                </div>
+              </div>
+            </div>
+            <div class="ck-totals">
+              <div class="ck-total-row"><span>Visit Total</span><span>$202.50</span></div>
+              <div class="ck-total-row"><span>Balance</span><span>$202.50</span></div>
+            </div>
+            <button class="ck-btn" style="width:calc(100% - 36px);margin:0 18px 16px" data-go="5">Pay $202.50</button>
+          </div>
+
+          <!-- s5: checkout / payment methods -->
+          <div class="ck-screen" id="ck5" style="background:#fff">
+            <div class="ck-header"><div class="ck-logo"><img src="https://6482091.fs1.hubspotusercontent-na1.net/hubfs/6482091/STDG.png" alt="Smile Tree Dental Group"></div><div style="font-size:15px;font-weight:600;color:#333">Checkout</div></div>
+            <div style="padding:22px 20px">
+              <div style="font-size:13px;color:#666;margin-bottom:16px">Select payment method:</div>
+
+              <div class="ck-payment" data-pm="p1">
+                <div class="ck-payment-head">
+                  <div class="ck-payment-left">
+                    <svg width="22" height="22" viewBox="0 0 640 640" class="ck-pm-svg"><path fill="#525a6b" d="M64 224v48h512v-48L320 64 64 224zm256-64c17.7 0 32 14.3 32 32s-14.3 32-32 32-32-14.3-32-32 14.3-32 32-32z"/></svg>
+                    <span class="ck-payment-name">eCheck / Debit</span>
+                  </div>
+                  <span class="ck-payment-amt" data-amt>$202.50</span>
+                </div>
+                <div class="ck-expand">
+                  <button class="ck-submit" style="background:#fff;color:#335eea;border:1px solid #335eea" data-pay>Link Bank Account</button>
+                  <div style="font-size:12px;color:#666;text-align:center;margin-top:10px">Securely link your bank to pay via ACH</div>
+                </div>
+              </div>
+
+              <div class="ck-payment" data-pm="p2">
+                <div class="ck-payment-head">
+                  <div class="ck-payment-left">
+                    <svg width="22" height="22" viewBox="0 0 640 640" class="ck-pm-svg"><path fill="#525a6b" d="M64 192v32h512v-32c0-35.3-28.7-64-64-64H128c-35.3 0-64 28.7-64 64zm0 80v176c0 35.3 28.7 64 64 64h384c35.3 0 64-28.7 64-64V272H64z"/></svg>
+                    <span class="ck-payment-name">Credit Card</span>
+                  </div>
+                  <span class="ck-payment-amt" data-amt>$202.50</span>
+                </div>
+                <div class="ck-expand">
+                  <div class="ck-form-group"><label class="ck-form-label">Card number</label><input class="ck-form-input" placeholder="1234 5678 9012 3456" maxlength="19"></div>
+                  <div class="ck-form-row">
+                    <div class="ck-form-group"><label class="ck-form-label">Expiry</label><input class="ck-form-input" placeholder="MM/YY" maxlength="5"></div>
+                    <div class="ck-form-group"><label class="ck-form-label">CVV</label><input class="ck-form-input" placeholder="123" maxlength="3"></div>
+                  </div>
+                  <div class="ck-form-group"><label class="ck-form-label">Cardholder name</label><input class="ck-form-input" placeholder="Kira Smith"></div>
+                  <button class="ck-submit" data-pay>Submit Payment</button>
+                </div>
+              </div>
+
+              <div class="ck-payment expanded" data-pm="p3">
+                <div class="ck-payment-head">
+                  <div class="ck-payment-left">
+                    <svg width="22" height="22" viewBox="0 0 640 640" class="ck-pm-svg"><path fill="#335eea" d="M128 96C92.7 96 64 124.7 64 160v288c0 35.3 28.7 64 64 64h384c35.3 0 64-28.7 64-64V256c0-35.3-28.7-64-64-64H136c-13.3 0-24-10.7-24-24s10.7-24 24-24h384c13.3 0 24-10.7 24-24s-10.7-24-24-24H128zm352 224c17.7 0 32 14.3 32 32s-14.3 32-32 32-32-14.3-32-32 14.3-32 32-32z"/></svg>
+                    <span class="ck-payment-name">Digital Wallet</span>
+                  </div>
+                  <span class="ck-payment-amt" data-amt>$202.50</span>
+                </div>
+                <div class="ck-expand">
+                  <div style="text-align:center;padding:14px 0">
+                    <svg width="48" height="48" viewBox="0 0 640 640" style="margin-bottom:10px"><path d="M116.9 222.5C109.4 231.4 97.4 238.4 85.4 237.4C83.9 225.4 89.8 212.6 96.7 204.8C104.2 195.7 117.3 189.2 128 188.7C129.2 201.1 124.3 213.4 116.9 222.5zM127.8 239.7C110.4 238.7 95.5 249.6 87.3 249.6C78.9 249.6 66.3 240.2 52.5 240.5C34.6 240.8 18 250.9 8.9 267C-9.9 299.3 4 347 22.2 373.3C31.1 386.3 41.7 400.6 55.7 400.1C69 399.6 74.2 391.5 90.2 391.5C106.3 391.5 111 400.1 125 399.9C139.5 399.6 148.6 386.9 157.5 373.9C167.6 359.1 171.8 344.8 172 344C171.7 343.7 144 333.1 143.7 301.1C143.4 274.3 165.6 261.6 166.6 260.8C154.1 242.2 134.6 240.2 127.8 239.7zM228.2 203.5L228.2 398.4L258.5 398.4L258.5 331.8L300.4 331.8C338.7 331.8 365.5 305.5 365.5 267.5C365.5 229.5 339.1 203.5 301.4 203.5L228.2 203.5zM258.5 229L293.4 229C319.7 229 334.7 243 334.7 267.6C334.7 292.2 319.7 306.4 293.3 306.4L258.5 306.4L258.5 229zM420.7 399.9C439.7 399.9 457.3 390.3 465.3 375L465.9 375L465.9 398.4L493.9 398.4L493.9 301.4C493.9 273.3 471.4 255.1 436.8 255.1C404.7 255.1 380.9 273.5 380 298.7L407.3 298.7C409.6 286.7 420.7 278.8 435.9 278.8C454.4 278.8 464.8 287.4 464.8 303.3L464.8 314.1L427 316.4C391.9 318.5 372.9 332.9 372.9 357.9C373 383.1 392.6 399.9 420.7 399.9zM428.9 376.8C412.8 376.8 402.5 369 402.5 357.2C402.5 344.9 412.4 337.8 431.3 336.7L464.9 334.6L464.9 345.6C464.9 363.8 449.4 376.8 428.9 376.8zM531.4 451.4C560.9 451.4 574.8 440.1 586.9 406L640 257L609.2 257L573.6 372.1L573 372.1L537.4 257L505.8 257L557 398.9L554.2 407.5C549.6 422.1 542.1 427.8 528.7 427.8C526.3 427.8 521.7 427.5 519.8 427.3L519.8 450.7C521.6 451.1 529.1 451.4 531.4 451.4z"/></svg>
+                    <div style="font-size:15px;font-weight:600;margin-bottom:6px">Apple Pay</div>
+                    <div style="font-size:12.5px;color:#666;margin-bottom:14px">Face ID to complete payment</div>
+                    <button class="ck-submit" data-pay>Pay with Apple Pay</button>
+                  </div>
+                </div>
+              </div>
+
+              <span class="ck-back" data-go="3">← Back</span>
+              <div class="ck-terms">By paying you authorize your method to be securely stored on file.<br><span>Privacy Policy</span> · <span>Terms</span></div>
+            </div>
+          </div>
+
+          <!-- s6: payment plans -->
+          <div class="ck-screen" id="ck6" style="background:#fff">
+            <div class="ck-header"><div class="ck-logo"><img src="https://6482091.fs1.hubspotusercontent-na1.net/hubfs/6482091/STDG.png" alt="Smile Tree Dental Group"></div><div style="font-size:15px;font-weight:600;color:#333">Payment Plans</div></div>
+            <div style="padding:22px 20px">
+              <h2 style="font-size:18px;font-weight:600;color:#333;margin-bottom:6px;text-align:center;font-family:var(--font-display)">Choose your plan</h2>
+              <p style="font-size:12.5px;color:#666;margin-bottom:20px;text-align:center">Select a payment plan that works for you</p>
+
+              <div class="ck-plan sel" data-plan="installment">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px">
+                  <div style="flex:1"><div style="font-size:15px;font-weight:600;color:#333;margin-bottom:3px">Pay in 3 installments</div><div style="font-size:12.5px;color:#666">$69.59 today, then $67.50 every 4 weeks</div></div>
+                  <div class="ck-radio"></div>
+                </div>
+                <div style="display:flex;justify-content:space-between;font-size:11px;color:#666;margin-bottom:6px"><span>12/22</span><span>1/19</span><span>2/16</span></div>
+                <div style="display:flex;gap:4px;margin-bottom:8px">
+                  <div style="flex:1;height:6px;background:#335eea;border-radius:3px"></div>
+                  <div style="flex:1;height:6px;background:#9db4f5;border-radius:3px"></div>
+                  <div style="flex:1;height:6px;background:#9db4f5;border-radius:3px"></div>
+                </div>
+                <div style="display:flex;justify-content:space-between;font-weight:600;font-size:13px"><span>$69.59</span><span>$67.50</span><span>$67.50</span></div>
+              </div>
+
+              <div class="ck-plan" data-plan="financing">
+                <div style="display:flex;justify-content:space-between;align-items:center">
+                  <div style="flex:1"><div style="font-size:15px;font-weight:600;color:#333;margin-bottom:6px">Patient financing</div><div style="font-size:12.5px;color:#666">As low as $15.72/mo with Sunbit</div></div>
+                  <div class="ck-radio"></div>
+                </div>
+              </div>
+
+              <button class="ck-btn" style="margin:18px 0 6px" data-go="7">Review schedule</button>
+              <span class="ck-back" data-go="3">← Back to payment options</span>
+            </div>
+          </div>
+
+          <!-- s7: plan review -->
+          <div class="ck-screen" id="ck7" style="background:#fff">
+            <div class="ck-header"><div class="ck-logo"><img src="https://6482091.fs1.hubspotusercontent-na1.net/hubfs/6482091/STDG.png" alt="Smile Tree Dental Group"></div><div style="font-size:15px;font-weight:600;color:#333">Plan Review</div></div>
+            <div style="padding:22px 20px">
+              <p style="font-size:13px;color:#333;margin-bottom:20px;text-align:center;line-height:1.5">I pay <strong style="color:#335eea">$69.59</strong> today, then <strong style="color:#335eea">$67.50</strong> every <strong>4 weeks</strong> for the next <strong>8 weeks</strong>.</p>
+              <div style="background:#f8f9fa;border-radius:8px;padding:16px;margin-bottom:20px">
+                <div style="display:flex;justify-content:space-between;margin-bottom:10px"><span style="font-size:13px;font-weight:600;color:#335eea">Plan Total</span><span style="font-size:13px;font-weight:600;color:#335eea">$204.59</span></div>
+                <div style="display:flex;justify-content:space-between;margin-bottom:8px;font-size:12.5px;color:#666"><span>Enrollment fee</span><span>$2.09</span></div>
+                <div style="display:flex;justify-content:space-between;margin-bottom:8px;font-size:12.5px;color:#666"><span>First installment</span><span>$67.50</span></div>
+                <div style="display:flex;justify-content:space-between;font-size:13px;color:#333;padding-top:8px;border-top:1px solid #e0e0e0"><span style="font-weight:600;color:#335eea">Due today</span><span style="font-weight:700;color:#335eea">$69.59</span></div>
+              </div>
+              <label style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;margin-bottom:20px">
+                <input type="checkbox" checked style="margin-top:3px;width:17px;height:17px">
+                <span style="font-size:12.5px;color:#666;line-height:1.5">I agree to the plan <span style="color:#335eea">Schedule &amp; Terms</span> and authorize the charges above.</span>
+              </label>
+              <button class="ck-btn" style="margin-bottom:10px" data-go="5">Enter payment details</button>
+              <span class="ck-back" data-go="6">← Back</span>
+            </div>
+          </div>
+
+          <!-- processing overlay -->
+          <div class="ck-overlay" id="ck-overlay">
+            <div class="ck-processing"><div class="ck-spinner"></div><div style="font-size:16px;font-weight:600;color:#333">Processing…</div></div>
+          </div>
+
+        </div><!-- /ck-wrap -->
+      </div><!-- /ck-phone -->
+
+      <button class="ck-reset" id="ck-reset" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+        Replay the demo
+      </button>
+      <div class="ck-hint">This is a sandbox — no real payment is processed.</div>
+    </section>
+
+    <!-- ===== SCREEN 7 — ROI CALCULATOR ===== -->
+    <section class="screen" data-screen="7">
+      <div class="eyebrow">What Pearly is worth to you</div>
+      <h1 class="title">Estimate your annual impact.</h1>
+      <p class="lede" id="roi-lede"></p>
+
+      <div class="roi-field">
+        <label>Offices <span class="val" id="roi-off-v">1</span></label>
+        <input type="range" id="roi-offices" min="1" max="60" value="1" step="1">
+      </div>
+      <div class="roi-field">
+        <label>Annual production / office <span class="val" id="roi-prod-v">$1.2M</span></label>
+        <input type="range" id="roi-prod" min="500000" max="3000000" value="1200000" step="50000">
+      </div>
+      <div class="roi-field">
+        <label>Current collection rate <span class="val" id="roi-rate-v">91%</span></label>
+        <input type="range" id="roi-rate" min="80" max="97" value="91" step="1">
+      </div>
+
+      <div class="roi-result">
+        <div class="rtop">Estimated total annual impact</div>
+        <div class="rbig" id="roi-total">$50,000</div>
+        <div class="rsub" id="roi-total-sub">Recovered A/R + billing overhead eliminated</div>
+      </div>
+      <div class="roi-break">
+        <div class="rb"><b id="roi-ar">$39K</b><span>Additional patient A/R collected per year</span></div>
+        <div class="rb"><b id="roi-cost">$11K</b><span>Billing overhead eliminated per year</span></div>
+      </div>
+      <div class="roi-foot" id="roi-foot"></div>
+
+      <a class="inline-cta" style="margin-top:16px" href="https://www.pearly.co/demo" target="_blank" rel="noopener">Get a full ROI analysis ↗</a>
+    </section>
+
+    <!-- ===== SCREEN 8 — CASE STUDIES ===== -->
+    <section class="screen" data-screen="8">
+      <div class="eyebrow">Proof</div>
+      <h1 class="title">Real results from real practices.</h1>
+      <p class="lede" id="cs-lede"></p>
+      <div class="cs" id="cs-list"></div>
+      <a class="inline-cta secondary" style="margin-top:18px" href="https://www.pearly.co/demo" target="_blank" rel="noopener">Book a 1:1 demo ↗</a>
+      <div class="pearly-foot">Pearly Technology, Inc. · pearly.co · (844) 955-0637</div>
+    </section>
+
+  </div><!-- /stage -->
+
+  <div class="navbar">
+    <button class="btn btn-ghost" id="back" aria-label="Back" hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+    </button>
+    <button class="btn btn-primary" id="next" disabled>
+      Continue
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+    </button>
+  </div>
+</div><!-- /device -->
+
+<script>
+(function(){
+  "use strict";
+  var root = document.getElementById('pearly-app');
+  var $  = function(s){ return root.querySelector(s); };
+  var $$ = function(s){ return Array.prototype.slice.call(root.querySelectorAll(s)); };
+
+  /* ---------- ICONS ---------- */
+  var I = {
+    single:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/></svg>',
+    mid:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="7" height="13" rx="1"/><rect x="14" y="3" width="7" height="18" rx="1"/></svg>',
+    dso:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><circle cx="4" cy="5" r="2"/><circle cx="20" cy="5" r="2"/><circle cx="4" cy="19" r="2"/><circle cx="20" cy="19" r="2"/><path d="M9.5 10.5 5.5 6.5M14.5 10.5l4-4M9.5 13.5l-4 4M14.5 13.5l4 4"/></svg>',
+    person:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>',
+    x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>',
+    qualify:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg>',
+    outreach:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 18-8-8 18-2-7-8-3z"/></svg>',
+    bell:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 1 1 12 0c0 6 2 7 2 7H4s2-1 2-7"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>',
+    alert:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 20h20L12 3z"/><path d="M12 9v5M12 17v0"/></svg>',
+    hand:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2 3 3-7 2 4h4"/><path d="M2 18h20"/></svg>',
+    flow:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><path d="M10 6h4a2 2 0 0 1 2 2v6"/></svg>',
+    doc:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>',
+    plan:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>',
+    member:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.5 5 5.5.8-4 3.9.9 5.5L12 20l-4.9 2.6.9-5.5-4-3.9 5.5-.8z"/></svg>',
+    pay:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>',
+    letter:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>',
+    report:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 14l3-3 3 3 5-6"/></svg>',
+    plug:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2v6M15 2v6"/><path d="M7 8h10v4a5 5 0 0 1-10 0z"/><path d="M12 17v5"/></svg>',
+    arrow:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+    check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>'
+  };
+
+  /* ---------- DATA ---------- */
+  var ICPS = [
+    { id:'single', icon:I.single, name:'Single Practice', sub:'One location' },
+    { id:'mid',    icon:I.mid,    name:'Mid-Market', sub:'2\u201315 practices' },
+    { id:'dso',    icon:I.dso,    name:'DSO / Enterprise', sub:'16+ practices' }
+  ];
+  var PERSONAS = {
+    single:[ {id:'owner',name:'Owner / Dentist',sub:'Runs the practice & the P&L'},
+             {id:'om',name:'Office Manager / Billing',sub:'Owns day-to-day collections'} ],
+    mid:[ {id:'coo',name:'COO / Dir. of Operations',sub:'Standardizing across offices'},
+          {id:'om',name:'Office Manager / Billing',sub:'Owns day-to-day collections'},
+          {id:'owner',name:'Owner / Partner',sub:'Growth & profitability'} ],
+    dso:[ {id:'rcm',name:'VP / Head of RCM',sub:'Owns revenue cycle at scale'},
+          {id:'cfo',name:'CFO',sub:'Cash flow, EBITDA, cost-to-collect'},
+          {id:'coo',name:'COO',sub:'Centralized operations'} ]
+  };
+  var DEF_OFFICES = { single:1, mid:6, dso:25 };
+
+  function painSet(icp, persona){
+    var P = {
+      owner:[['Staff time bleeds into collections','Your team spends hours <b>mailing statements and making collection calls</b> instead of caring for patients.'],
+             ['A/R you\u2019ll never see','Past-due balances quietly age into <b>write-offs</b> \u2014 production you already earned, gone.'],
+             ['A dated patient experience','Paper statements and \u201Ccall to pay\u201D feel out of step with what patients now expect.'],
+             ['Payment plans done by hand','Calculating and chasing in-house plans manually eats time and invites errors.']],
+      om:[['The collection-call grind','Calling patients about balances is the task <b>nobody wants</b> \u2014 and it rarely works.'],
+          ['Statement batches & postage','Auditing, printing, and mailing statements every cycle is slow and costly.'],
+          ['No transparency = more calls','Patients don\u2019t understand what they owe, so they call you instead of paying.'],
+          ['Manual reminders fall through','Following up at the right cadence by hand is impossible to keep consistent.']],
+      coo:[['Every office bills differently','Inconsistent, <b>non-standard processes</b> across locations make performance impossible to compare.'],
+           ['Manual work won\u2019t scale','Adding offices means adding billing headcount \u2014 cost rises faster than collections.'],
+           ['No single source of truth','A/R lives in each office\u2019s PMS with <b>no unified view</b> of what\u2019s owed or aging.'],
+           ['Turnover resets progress','When billing staff leave, institutional knowledge and momentum leave too.']],
+      cfo:[['Cash trapped in aging A/R','Slow patient collections tie up cash and <b>drag on EBITDA</b> month after month.'],
+           ['Cost-to-collect is too high','Manual labor, postage, and calls make each dollar collected expensive.'],
+           ['Write-offs erode margin','Balances aging past 90 days quietly convert to <b>lost revenue</b>.'],
+           ['No visibility to forecast','Without unified RCM data, cash-flow forecasting across the group is guesswork.']],
+      rcm:[['Rising A/R across locations','Indiscriminate, manual billing lets <b>aging A/R climb</b> faster than teams can work it.'],
+           ['Multiple PMS, one headache','Different practice management systems make a <b>unified workflow</b> nearly impossible.'],
+           ['Centralizing the un-centralizable','Acquired offices arrive with legacy processes that resist standardization.'],
+           ['Scaling means more payroll','Without automation, the only way to handle more A/R is to hire more people.']]
+    };
+    return P[persona] || P[(icp==='dso'?'rcm':icp==='mid'?'coo':'om')];
+  }
+  function painCopy(icp, persona){
+    if(persona==='cfo') return 'Patient A/R is one of the most overlooked drains on a dental group\u2019s cash flow. Here\u2019s where it hurts.';
+    if(persona==='rcm') return 'Running revenue cycle across many offices surfaces the same recurring problems. Sound familiar?';
+    if(icp==='dso')     return 'At enterprise scale, manual billing compounds. These are the patterns we see most.';
+    if(icp==='mid')     return 'As a group grows, billing that worked for one office starts to break. Recognize any of these?';
+    return 'You have better things to do than chase balances. Here\u2019s what Pearly takes off your plate.';
+  }
+
+  var FLOW = [
+    [I.qualify,'Identify & qualify','Eligible patient balances are filtered and queued for outreach based on your rules.'],
+    [I.outreach,'Smart outreach','Automatically send digital statements with frictionless payment options.'],
+    [I.bell,'Reminders phase','Message sequencing reminds patients on their preferred channel to lift engagement.'],
+    [I.alert,'Escalation phase','Add urgency or trigger mailed pre-collection letters for delinquent balances.'],
+    [I.hand,'Follow-up action','Post-billing actions route to follow-up, collection agency, or write-off.']
+  ];
+  function flowLede(icp){
+    if(icp==='dso') return 'Built on ledger-level integration across every PMS in your group. Five automated phases move a balance from identified to paid \u2014 with no office lifting a finger.';
+    return 'Built on ledger-level PMS integration. Five automated phases take a balance from identified to paid \u2014 without your staff chasing it.';
+  }
+
+  function featSet(icp){
+    var base = [
+      [I.flow,'Billing & A/R Workflows','Autopilot patient billing & collection',true],
+      [I.doc,'Digital Statements','Readable statements & notifications',false],
+      [I.plan,'Payment Plans','Integrated plans & financing',false],
+      [I.pay,'Online Payments','Apple Pay, card, eCheck \u2014 any device',false],
+      [I.letter,'Letter Automation','Physical mail & pre-collection letters',false],
+      [I.plug,'PMS Integrations','50+ ledger-level integrations',false]
+    ];
+    if(icp==='dso'||icp==='mid'){
+      base[5]=[I.report,'Group Reporting','Unified A/R across every office',true];
+      base.push([I.plug,'PMS Integrations','50+ systems, multi-PMS ready',false]);
+      base.push([I.member,'Membership Plans','Recurring revenue from uninsured',false]);
+    } else {
+      base.push([I.report,'Reporting & Insights','Turn RCM data into action',false]);
+      base.push([I.member,'Membership Plans','Turn uninsured into members',false]);
+    }
+    return base;
+  }
+  function featCopy(icp){
+    if(icp==='dso') return 'Everything an enterprise RCM team needs to standardize billing and report across the whole group.';
+    if(icp==='mid') return 'Standardize how every office bills, and see it all from one dashboard.';
+    return 'A complete toolkit so one platform handles your entire patient revenue cycle.';
+  }
+
+  function diffSet(icp){
+    if(icp==='dso'||icp==='mid'){
+      return [['Reason 01','Scalable, low-input workflows','Intelligent automation saves staff time and reduces cost-to-collect, so RCM scales without growing payroll.'],
+              ['Reason 02','Targeted balance qualification','Configurable filters bill the right patient at the right time with the right message \u2014 no indiscriminate billing.'],
+              ['Reason 03','Omni-channel collection','A multi-modality approach reaches every guarantor on their preferred device with their preferred payment method.']];
+    }
+    return [['Reason 01','Smart billing automation','Rules-based workflows and automatic balance qualification collect more A/R with less manual effort.'],
+            ['Reason 02','Ledger-level PMS integration','Deep integration ingests every ledger transaction to power high-fidelity billing automation.'],
+            ['Reason 03','Proven results','Practices see an average 33% lift in collection rate and save dozens of staff hours every month.']];
+  }
+  function diffCopy(icp){
+    if(icp==='dso') return 'Three reasons DSOs pick Pearly over legacy billing, outsourced RCM, and PMS-native tools.';
+    if(icp==='mid') return 'Three reasons growing groups standardize on Pearly.';
+    return 'Three reasons thousands of practices trust Pearly with their billing.';
+  }
+
+  function proofSet(icp){
+    if(icp==='dso'||icp==='mid') return [['33%','Average collection rate boost'],['72%','Less staff time on billing (Mosaic)'],['94\u201398%','Notification deliverability'],['<4 wk','To go live across all offices']];
+    return [['33%','Average collection rate boost'],['31 hrs','Staff time saved per month'],['16 days','Faster time to pay'],['24 hrs','26% of balances paid within']];
+  }
+
+  var CASES = {
+    dso:[
+      ['Smile Partners','DSO','https://www.pearly.co/case-studies/smile-partners-leverages-pearly-to-automate-patient-billing',[['$1.1M','collected in first 45 days'],['30%','reduction in persistent A/R']]],
+      ['Specialized Dental Partners','210 OFFICES','https://www.pearly.co/case-studies/specialized-dental-partners-utilizes-pearly-patient-billing',[['32%','reduction of persistent A/R'],['32 hrs','saved per office, per week']]],
+      ['Mosaic Dental Collective','55 OFFICES','https://www.pearly.co/case-studies/mosaic-dental-collective-chooses-pearly-to-standardize-their-patient-portion-rcm-process',[['72%','less staff time on billing'],['$190K','past-due A/R in 30 days']]],
+      ['Riccobene Associates','DSO','https://www.pearly.co/case-studies/riccobene-associates',[['47%','reduction in aging A/R'],['$317K','write-off risk recovered']]],
+      ['Lumio Dental','DSO','https://www.pearly.co/case-studies/lumio-dental-centralizes-and-automates-patient-portion-billing-with-pearly',[['$950K','net A/R reduction'],['14 days','faster time to pay']]],
+      ['Platinum Dental','28 OFFICES','https://www.pearly.co/case-studies/platinum-dental-services',[['$420K','collected in first 60 days'],['10 days','to implement everywhere']]]
+    ],
+    mid:[
+      ['Catalyst Dental Allies','GROUP','https://www.pearly.co/case-studies/catalyst-dental-allies',[['29%','boost to collection performance'],['9 hrs','saved per office, per week']]],
+      ['Trident','10 OFFICES','https://www.pearly.co/case-studies/trident-mso',[['14 hrs','saved per month, per office'],['32%','collection rate increase']]],
+      ['Platinum Dental','28 OFFICES','https://www.pearly.co/case-studies/platinum-dental-services',[['$420K','collected in first 60 days'],['10 days','to implement everywhere']]],
+      ['Kids Care Dental','27 OFFICES','https://www.pearly.co/case-studies/kids-care-dental-orthodontics',[['54%','aging A/R collected in 90 days'],['4,300','staff hours saved / 90 days']]],
+      ['Mosaic Dental Collective','55 OFFICES','https://www.pearly.co/case-studies/mosaic-dental-collective-chooses-pearly-to-standardize-their-patient-portion-rcm-process',[['72%','less staff time on billing'],['$190K','past-due A/R in 30 days']]]
+    ],
+    single:[
+      ['Shoreline Dental','PRACTICE','https://www.pearly.co/case-studies/shoreline-dental-chicago',[['$23K','90+ day A/R in 60 days'],['32%','collection rate increase']]],
+      ['Dr. Stacy Godes','PRACTICE','https://www.pearly.co/case-studies/dr-stacy-godes',[['300+','members enrolled'],['\u2014','in-house membership growth']]],
+      ['Midwest OMS','SPECIALTY','https://www.pearly.co/case-studies/midwest-oms',[['$26K','production lift from plans'],['\u2014','payment plan adoption']]],
+      ['Trident','10 OFFICES','https://www.pearly.co/case-studies/trident-mso',[['14 hrs','saved per month, per office'],['32%','collection rate increase']]]
+    ]
+  };
+  function csCopy(icp){
+    if(icp==='dso') return 'Enterprise dental organizations using Pearly to automate patient billing at scale.';
+    if(icp==='mid') return 'Growing groups that standardized billing and collected more with Pearly.';
+    return 'Practices that modernized billing and got paid faster with Pearly.';
+  }
+  function roiLede(icp){
+    if(icp==='dso'||icp==='mid') return 'Based on Pearly\u2019s cost-of-billing model. Drag to match your group and see the annual upside across all offices.';
+    return 'Based on Pearly\u2019s cost-of-billing model. Drag the sliders to match your practice and see your annual upside.';
+  }
+
+  /* ============ TOUR STATE ============ */
+  var state = { icp:null, persona:null, screen:1, max:8 };
+
+  function icpName(){ for(var i=0;i<ICPS.length;i++) if(ICPS[i].id===state.icp) return ICPS[i].name; return ''; }
+  function personaName(){ if(!state.icp||!state.persona) return ''; var a=PERSONAS[state.icp]; for(var i=0;i<a.length;i++) if(a[i].id===state.persona) return a[i].name; return ''; }
+
+  function renderICP(){
+    var box=$('#icp-choices'); box.innerHTML='';
+    ICPS.forEach(function(o){
+      var b=document.createElement('button');
+      b.className='choice'+(state.icp===o.id?' sel':'');
+      b.innerHTML='<span class="ic">'+o.icon+'</span><span class="tx"><b>'+o.name+'</b><span>'+o.sub+'</span></span><span class="chk">'+I.check+'</span>';
+      b.onclick=function(){ state.icp=o.id; state.persona=null; renderICP(); renderPersona(); updateNav(); };
+      box.appendChild(b);
+    });
+  }
+  function renderPersona(){
+    var wrap=$('#persona-wrap'), box=$('#persona-choices');
+    if(!state.icp){ wrap.classList.remove('open'); return; }
+    wrap.classList.add('open'); box.innerHTML='';
+    PERSONAS[state.icp].forEach(function(o){
+      var b=document.createElement('button');
+      b.className='choice'+(state.persona===o.id?' sel':'');
+      b.innerHTML='<span class="ic">'+I.person+'</span><span class="tx"><b>'+o.name+'</b><span>'+o.sub+'</span></span><span class="chk">'+I.check+'</span>';
+      b.onclick=function(){ state.persona=o.id; renderPersona(); updateNav(); };
+      box.appendChild(b);
+    });
+  }
+  function renderPain(){
+    $('#pain-lede').innerHTML=painCopy(state.icp,state.persona);
+    var list=$('#pain-list'); list.innerHTML='';
+    painSet(state.icp,state.persona).forEach(function(p){
+      var d=document.createElement('div'); d.className='pain-card';
+      d.innerHTML='<span class="px">'+I.x+'</span><p>'+p[1]+'</p>'; list.appendChild(d);
+    });
+  }
+  function renderFlow(){
+    $('#flow-lede').textContent=flowLede(state.icp);
+    var list=$('#flow-list'); list.innerHTML='';
+    FLOW.forEach(function(f,i){
+      var d=document.createElement('div'); d.className='step';
+      d.innerHTML='<span class="num">'+(i+1)+'</span><span class="body"><b>'+f[1]+'</b><span>'+f[2]+'</span></span>'; list.appendChild(d);
+    });
+  }
+  function renderFeat(){
+    $('#feat-lede').textContent=featCopy(state.icp);
+    var g=$('#feat-grid'); g.innerHTML='';
+    featSet(state.icp).forEach(function(f){
+      var d=document.createElement('div'); d.className='feat'+(f[3]?' hl':'');
+      d.innerHTML='<span class="fi">'+f[0]+'</span><b>'+f[1]+'</b><span>'+f[2]+'</span>'; g.appendChild(d);
+    });
+  }
+  function renderDiff(){
+    $('#diff-lede').textContent=diffCopy(state.icp);
+    var list=$('#diff-list'); list.innerHTML='';
+    diffSet(state.icp).forEach(function(d){
+      var el=document.createElement('div'); el.className='diff-card';
+      el.innerHTML='<span class="dn">'+d[0]+'</span><b>'+d[1]+'</b><span>'+d[2]+'</span>'; list.appendChild(el);
+    });
+    var pg=$('#proof-grid'); pg.innerHTML='';
+    proofSet(state.icp).forEach(function(s){
+      var el=document.createElement('div'); el.className='stat';
+      el.innerHTML='<div class="big">'+s[0]+'</div><div class="lab">'+s[1]+'</div>'; pg.appendChild(el);
+    });
+  }
+  function renderCases(){
+    $('#cs-lede').textContent=csCopy(state.icp);
+    var list=$('#cs-list'); list.innerHTML='';
+    (CASES[state.icp]||CASES.single).forEach(function(c){
+      var a=document.createElement('a'); a.className='cs-card'; a.href=c[2]; a.target='_blank'; a.rel='noopener';
+      var m=c[3].map(function(x){return '<div class="m"><b>'+x[0]+'</b><span>'+x[1]+'</span></div>';}).join('');
+      a.innerHTML='<div class="co"><span class="badge">'+c[1]+'</span><span class="name">'+c[0]+'</span></div><div class="cs-metrics">'+m+'</div><span class="read">Read case study '+I.arrow+'</span>';
+      list.appendChild(a);
+    });
+  }
+
+  /* ============ ROI CALCULATOR ============
+     Model from pearly.co/dentistry-huddle/patient-billing-dental-cost
+       patient-portion share of production = 42.6% (ADA)
+       Pearly target collection rate = 98%
+       billing overhead eliminated/office/yr = $11,076 ($923/mo: $543 materials + $380 labor)
+  */
+  var PATIENT_PORTION = 0.426, PEARLY_RATE = 0.98, OVERHEAD_YR = 11076;
+  function fmtMoney(n){
+    n = Math.round(n);
+    if(n>=1000000) return '$'+(n/1000000).toFixed(n>=10000000?0:1)+'M';
+    if(n>=1000)    return '$'+Math.round(n/1000)+'K';
+    return '$'+n.toLocaleString();
+  }
+  function calcROI(){
+    var offices = +$('#roi-offices').value;
+    var prod    = +$('#roi-prod').value;
+    var rate    = +$('#roi-rate').value/100;
+    var lift = Math.max(0, PEARLY_RATE - rate);
+    var patientAR = prod * PATIENT_PORTION;
+    var recoveredPerOffice = patientAR * lift;
+    var recovered = recoveredPerOffice * offices;
+    var overhead  = OVERHEAD_YR * offices;
+    var total = recovered + overhead;
+    // labels
+    $('#roi-off-v').textContent = offices;
+    $('#roi-prod-v').textContent = fmtMoney(prod).replace('K','K').replace('M','M');
+    $('#roi-rate-v').textContent = Math.round(rate*100)+'%';
+    $('#roi-total').textContent = fmtMoney(total);
+    $('#roi-ar').textContent = fmtMoney(recovered);
+    $('#roi-cost').textContent = fmtMoney(overhead);
+    $('#roi-total-sub').textContent = offices>1
+      ? 'Across '+offices+' offices · recovered A/R + overhead eliminated'
+      : 'Recovered A/R + billing overhead eliminated';
+    $('#roi-foot').innerHTML = 'Estimate uses Pearly\u2019s billing-cost model: patient portion \u2248 42.6% of production (ADA), a target collection rate of 98%, and ~$11,076/office/yr in eliminated material &amp; labor overhead. Your actual results depend on your A/R profile. <b>Lift modeled: '+Math.round(lift*100)+' pts.</b>';
+  }
+  function initROI(){
+    ['#roi-offices','#roi-prod','#roi-rate'].forEach(function(s){
+      $(s).addEventListener('input', calcROI);
+    });
+  }
+  function seedROIDefaults(){
+    if(state.icp){ $('#roi-offices').value = DEF_OFFICES[state.icp]; }
+    $('#roi-lede').textContent = roiLede(state.icp);
+    calcROI();
+  }
+
+  /* ============ NATIVE CHECKOUT DEMO ============ */
+  var CK = {
+    show:function(n){
+      $$('.ck-screen').forEach(function(s){ s.classList.remove('active','behind'); });
+      var el = root.querySelector('#ck'+n);
+      if(!el) return;
+      el.classList.add('active');
+      if(n===4){ var b=root.querySelector('#ck3'); if(b) b.classList.add('behind'); }
+      el.scrollTop = 0;
+    },
+    toggle:function(pm){
+      $$('.ck-payment').forEach(function(p){
+        if(p.getAttribute('data-pm')!==pm){
+          p.classList.remove('expanded');
+          var s=p.querySelector('.ck-pm-svg path'); if(s) s.setAttribute('fill','#525a6b');
+        }
+      });
+      var clicked = root.querySelector('.ck-payment[data-pm="'+pm+'"]');
+      clicked.classList.toggle('expanded');
+      var path = clicked.querySelector('.ck-pm-svg path');
+      if(path) path.setAttribute('fill', clicked.classList.contains('expanded')?'#335eea':'#525a6b');
+    },
+    pay:function(){
+      var ov=$('#ck-overlay'); ov.classList.add('visible');
+      setTimeout(function(){ ov.classList.remove('visible'); $('#ck-reset').hidden=false; }, 1800);
+    },
+    selectPlan:function(plan){
+      $$('.ck-plan').forEach(function(p){ p.classList.toggle('sel', p.getAttribute('data-plan')===plan); });
+    },
+    reset:function(){
+      CK.show(1);
+      $$('.ck-payment').forEach(function(p){
+        var keep = p.getAttribute('data-pm')==='p3';
+        p.classList.toggle('expanded', keep);
+        var s=p.querySelector('.ck-pm-svg path'); if(s) s.setAttribute('fill', keep?'#335eea':'#525a6b');
+      });
+      CK.selectPlan('installment');
+      $('#ck-reset').hidden=true;
+    },
+    bind:function(){
+      // delegated clicks within the checkout wrap
+      $('#ck-wrap').addEventListener('click', function(e){
+        var goEl = e.target.closest('[data-go]');
+        if(goEl){ CK.show(+goEl.getAttribute('data-go')); return; }
+        var planEl = e.target.closest('[data-plan]');
+        if(planEl){ CK.selectPlan(planEl.getAttribute('data-plan')); return; }
+        var payEl = e.target.closest('[data-pay]');
+        if(payEl){ e.stopPropagation(); CK.pay(); return; }
+        var pmEl = e.target.closest('[data-pm]');
+        if(pmEl){ CK.toggle(pmEl.getAttribute('data-pm')); return; }
+      });
+      $('#ck-reset').addEventListener('click', CK.reset);
+    }
+  };
+
+  /* ============ SCREEN MACHINE ============ */
+  function showScreen(n){
+    state.screen=n;
+    $$('.screen').forEach(function(s){ s.classList.toggle('active', +s.getAttribute('data-screen')===n); });
+    $('#stage').scrollTop=0;
+    $('#bar').style.width=((n-1)/(state.max-1)*100)+'%';
+    $('#back').hidden=(n===1);
+    var ctx=$('#ctx');
+    if(n>1 && state.icp){ ctx.hidden=false; ctx.innerHTML='<b>'+icpName()+'</b>'+personaName(); }
+    else { ctx.hidden=true; }
+    if(n===2) renderPain();
+    if(n===3) renderFlow();
+    if(n===4) renderFeat();
+    if(n===5) renderDiff();
+    if(n===6) CK.reset();
+    if(n===7) seedROIDefaults();
+    if(n===8) renderCases();
+    var next=$('#next');
+    var label = 'Continue ';
+    if(n===2) label='See the solution ';
+    else if(n===5) label='See it live ';
+    else if(n===6) label='Calculate ROI ';
+    else if(n===7) label='See the proof ';
+    else if(n===8) label='Book a demo ';
+    next.firstChild.nodeValue = label;
+    updateNav();
+  }
+  function updateNav(){
+    var next=$('#next');
+    next.disabled = (state.screen===1 && !(state.icp && state.persona));
+  }
+
+  $('#next').onclick=function(){
+    if(state.screen<state.max) showScreen(state.screen+1);
+    else window.open('https://www.pearly.co/demo','_blank');
+  };
+  $('#back').onclick=function(){ if(state.screen>1) showScreen(state.screen-1); };
+  $('#restart').onclick=function(){
+    state.icp=null; state.persona=null; renderICP(); renderPersona(); showScreen(1);
+  };
+
+  /* ---------- INIT ---------- */
+  renderICP(); renderPersona(); CK.bind(); initROI();
+  showScreen(1);
+})();
+</script>
+</div>
+
+</body>
+</html>
